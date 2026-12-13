@@ -22,7 +22,6 @@
       --accent-glow: rgba(59, 130, 246, 0.38);
       --success: #10b981;
       --success-bg: rgba(16, 185, 129, 0.14);
-      --warning: #f59e0b;
       --danger: #fb7185;
       --danger-bg: rgba(251, 113, 133, 0.15);
     }
@@ -429,6 +428,9 @@
       font-weight: 700;
       color: #ffffff;
       line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .timer-sub {
@@ -659,8 +661,8 @@
         </svg>
         <span>লিংক ভেরিফিকেশন</span>
       </div>
-      <h1 id="unlockHeading">লিংক আনলক করুন</h1>
-      <p id="unlockSubtext">লিংকটি দেখতে নিচের ২টি ধাপ সম্পন্ন করুন। বাটনে ক্লিক করে নতুন ট্যাবে গিয়ে ৫ সেকেন্ড অপেক্ষা করে ব্যাক আসুন।</p>
+      <h1>লিংক আনলক করুন</h1>
+      <p>লিংকটি দেখতে নিচের ২টি ধাপ সম্পন্ন করুন। বাটনে ক্লিক করে নতুন ট্যাবে গিয়ে ৫ সেকেন্ড অপেক্ষা করে ব্যাক আসুন।</p>
     </div>
 
     <div class="card">
@@ -731,14 +733,12 @@
 
   <script>
     (function () {
-      // Exact URLs requested
       const STEP_1_URL = "https://uplcm.com/4/11396881";
       const STEP_2_URL = "https://uplcm.com/4/11396878";
       const FINAL_OLD_TAB_URL = "https://uplcm.com/4/11396877";
       const REQUIRED_WAIT_MS = 5000;
       const XOR_KEY = 73;
 
-      // URL Encoding / Decoding (100% Static for GitHub Pages)
       function encodeTargetUrl(url) {
         const salt = Math.random().toString(36).substring(2, 6);
         const payload = salt + "|" + url;
@@ -774,7 +774,6 @@
         }
       }
 
-      // Check URL parameter (?go=...)
       const params = new URLSearchParams(window.location.search);
       const token = params.get("go");
       const targetUrl = token ? decodeTargetUrl(token) : null;
@@ -854,11 +853,15 @@
           const text = generatedUrlDisplay.textContent;
           if (!text) return;
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => {
+            navigator.clipboard.writeText(text).then(function () {
               copyBtnText.textContent = "কপি হয়েছে";
-              setTimeout(() => (copyBtnText.textContent = "কপি"), 2000);
-            });
+              setTimeout(function () { copyBtnText.textContent = "কপি"; }, 2000);
+            }).catch(fallbackCopy);
           } else {
+            fallbackCopy();
+          }
+
+          function fallbackCopy() {
             const temp = document.createElement("textarea");
             temp.value = text;
             document.body.appendChild(temp);
@@ -866,7 +869,7 @@
             document.execCommand("copy");
             document.body.removeChild(temp);
             copyBtnText.textContent = "কপি হয়েছে";
-            setTimeout(() => (copyBtnText.textContent = "কপি"), 2000);
+            setTimeout(function () { copyBtnText.textContent = "কপি"; }, 2000);
           }
         });
       }
@@ -885,7 +888,7 @@
         const timerProgress = document.getElementById("timerProgress");
         const timerNumber = document.getElementById("timerNumber");
         const timerLabel = document.getElementById("timerLabel");
-        const CIRCUMFERENCE = 2 * Math.PI * 46; // ~289.02
+        const CIRCUMFERENCE = 2 * Math.PI * 46;
 
         const alertBox = document.getElementById("unlockerAlert");
         const alertIcon = document.getElementById("unlockerAlertIcon");
@@ -901,7 +904,7 @@
         const stepBtnIcon = document.getElementById("stepBtnIcon");
         const stepBtnText = document.getElementById("stepBtnText");
 
-        let currentStep = 1; // 1, 2, or 3 (unlocked)
+        let currentStep = 1;
         let isWaiting = false;
         let waitStartTime = 0;
         let leftCurrentTab = false;
@@ -996,7 +999,6 @@
         }
 
         function startStepVerification(urlToOpen) {
-          // Open target ad/step link in a new tab
           window.open(urlToOpen, "_blank");
 
           isWaiting = true;
@@ -1022,7 +1024,6 @@
           }, 100);
         }
 
-        // Track when user leaves and returns to this tab
         document.addEventListener("visibilitychange", function () {
           if (!isWaiting) return;
 
@@ -1046,7 +1047,6 @@
         window.addEventListener("focus", function () {
           if (!isWaiting) return;
           const elapsed = Date.now() - waitStartTime;
-          // Small 250ms buffer to avoid initial click focus bounce on mobile
           if (leftCurrentTab && elapsed > 250) {
             if (elapsed < REQUIRED_WAIT_MS) {
               failStepEarly();
@@ -1064,7 +1064,6 @@
           } else if (currentStep === 2) {
             startStepVerification(STEP_2_URL);
           } else if (currentStep === 3) {
-            // New tab opens original link; old tab loads https://uplcm.com/4/11396877
             window.open(destinationUrl, "_blank");
             setTimeout(function () {
               window.location.replace(FINAL_OLD_TAB_URL);
